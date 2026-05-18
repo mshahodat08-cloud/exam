@@ -3,7 +3,7 @@ from app.routers import auth, books, borrow
 
 app = FastAPI(
     title="Online Library API System",
-    description="Imtihon loyihasi22: FastAPI, PostgreSQL, JWT va AWS EC2 deploy",
+    description="Imtihon loyihasi22: FastAPI22, PostgreSQL, JWT va AWS EC2 deploy",
     version="1.0.0"
 )
 
