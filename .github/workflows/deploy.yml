@@ -1,36 +1,46 @@
-name: Continuous Deployment (CD)
+name: CI/CD Deploy to AWS
 
 on:
   push:
-    branches: [ main ]  # main branchga push bo'lganda ishlaydi
+    branches: [ main ]  # Faqat main branchga push bo'lganda ishlaydi
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Deploy to AWS via SSH
+      - name: Deploy to Server via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
+          # GitHub Secrets-dagi nomlar bilan bir xil bo'lishi shart!
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # Agar sudo uchun parol so'rasa, buni ham Secrets-ga qo'shish kerak
+          passphrase: ${{ secrets.SSH_PASSPHRASE }} 
           script: |
-            # 1. Loyiha papkasiga kirish
+            # 1. Loyiha turgan papkaga kirish (Papkani tekshirib ko'ring!)
             cd /home/ubuntu/exam
             
-            # 2. GitHub'dagi eng yangi kodni tortib olish
+            # 2. Yangi kodni GitHub'dan olish
             git pull origin main
             
-            # 3. Virtual muhitni ishga tushirish va yangi kutubxonalarni o'rnatish
-            source venv/bin/activate
-            pip install -r requirements.txt
+            # 3. Virtual muhitni ishga tushirish
+            # Agar venv loyiha ichida bo'lsa:
+            source venv/bin/activate || source venv/Scripts/activate
             
-            # 4. Bazani yangilash (Alembic)
+            # 4. Kutubxonalarni yangilash
+            pip install --no-cache-dir -r requirements.txt
+            
+            # 5. Ma'lumotlar bazasini yangilash (Alembic)
             alembic upgrade head
             
-            # 5. Saytni (FastAPI servisni) restart qilish
-            # Eslatma: sudo uchun parol so'ramasligi uchun NOPASSWD sozlangan bo'lishi kerak
+            # 6. Saytni (servisni) restart qilish
+            # Eslatma: library.service sizning servis nomingiz bo'lishi kerak
             sudo systemctl restart library.service
+            
+            # 7. Holatni tekshirish
+            sudo systemctl status library.service | grep Active
