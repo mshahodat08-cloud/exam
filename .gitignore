@@ -1,0 +1,16 @@
+# Virtual muhit
+venv/
+ENV/
+env/
+
+# Maxfiy fayllar
+.env
+
+# Python kesh fayllari
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ma'lumotlar bazasi (agar sqlite ishlatgan bo'lsangiz)
+*.sqlite3
