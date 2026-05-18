@@ -1,29 +1,36 @@
-name: CI/CD Deploy to Server
+name: Continuous Deployment (CD)
 
-# 1. Qachon ishga tushsin?
 on:
   push:
-    branches: [ main ]  # main branchga git push bo'lganda
+    branches: [ main ]  # main branchga push bo'lganda ishlaydi
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      # 2. Kodni GitHub runner-ga yuklash
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 3. Serverga SSH orqali ulanish va buyruqlarni bajarish
-      - name: Executing remote ssh commands
+      - name: Deploy to AWS via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            # 1. Loyiha papkasiga kirish
             cd /home/ubuntu/exam
+            
+            # 2. GitHub'dagi eng yangi kodni tortib olish
             git pull origin main
-            source /home/ubuntu/venv/bin/activate
+            
+            # 3. Virtual muhitni ishga tushirish va yangi kutubxonalarni o'rnatish
+            source venv/bin/activate
             pip install -r requirements.txt
+            
+            # 4. Bazani yangilash (Alembic)
             alembic upgrade head
+            
+            # 5. Saytni (FastAPI servisni) restart qilish
+            # Eslatma: sudo uchun parol so'ramasligi uchun NOPASSWD sozlangan bo'lishi kerak
             sudo systemctl restart library.service
