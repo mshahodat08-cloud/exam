@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from app.routers import auth, books, borrow
 
 app = FastAPI(
-    title="bugungi sana : 20.05",
+    title="bugungi sana : 20.05.2026",
     description="Imtihon loyihasi: FastAPI22, PostgreSQL, JWT va AWS EC2 deploy",
     version="1.0.0"
 )
